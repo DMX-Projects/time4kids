@@ -10,13 +10,19 @@ $(document).ready(function () {
     var defaultState = $form.data('default-state') || '';
     var isWbCitiesOnly = geoMode === 'wb-cities';
 
+    /** Meta Pixel browser ids (_fbp / _fbc) for Conversions API matching. */
+    function readCookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
     var UTM_STORAGE_KEY = 'tk_lp_utm_v1';
 
     function getUrlUtmParams() {
         var params = {};
         try {
             var search = new URLSearchParams(window.location.search || '');
-            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_compaign', 'campaign', 'campaign_name', 'campaignname', 'gad_campaignid', 'campaignid', 'gclid', 'gbraid', 'wbraid', 'gad_source'].forEach(function (key) {
+            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_compaign', 'campaign', 'campaign_name', 'campaignname', 'gad_campaignid', 'campaignid', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'fbclid'].forEach(function (key) {
                 var value = $.trim(search.get(key) || '');
                 if (value) params[key] = value;
             });
@@ -468,7 +474,7 @@ $(document).ready(function () {
             if (landingUrl.indexOf('utm_') === -1 && landingUrl.indexOf('gad_campaignid=') === -1 && (utm.utm_source || utm.utm_medium || utm.utm_campaign || utm.gad_campaignid || utm.gclid || utm.gbraid)) {
                 try {
                     var u = new URL(landingUrl, window.location.origin);
-                    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_compaign', 'campaign', 'campaign_name', 'campaignname', 'gad_campaignid', 'campaignid', 'gclid', 'gbraid', 'wbraid', 'gad_source'].forEach(function (k) {
+                    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_compaign', 'campaign', 'campaign_name', 'campaignname', 'gad_campaignid', 'campaignid', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'fbclid'].forEach(function (k) {
                         if (utm[k]) u.searchParams.set(k, utm[k]);
                     });
                     landingUrl = u.toString();
@@ -488,6 +494,8 @@ $(document).ready(function () {
                 comments: campaignComments,
                 landingPageUrl: landingUrl,
                 gclid: utm.gclid || utm.gbraid || utm.wbraid || '',
+                fbp: readCookie('_fbp'),
+                fbc: readCookie('_fbc') || (utm.fbclid ? 'fb.1.' + Date.now() + '.' + utm.fbclid : ''),
                 gad_campaignid: utm.gad_campaignid || utm.campaignid || '',
                 utmSource: utm.utm_source || '',
                 utmMedium: utm.utm_medium || '',
